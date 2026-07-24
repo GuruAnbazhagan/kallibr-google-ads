@@ -1,0 +1,97 @@
+
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:1.25rem;">
+  <div style="background:var(--surface-1); border-radius:var(--radius); padding:1rem;">
+    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 4px;">VIC — spend vs revenue YoY</p>
+    <p style="font-size:20px; font-weight:500; margin:0; color:#1baf7a;">+158% spend, +279% revenue</p>
+  </div>
+  <div style="background:var(--surface-1); border-radius:var(--radius); padding:1rem;">
+    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 4px;">QLD — spend vs revenue YoY</p>
+    <p style="font-size:20px; font-weight:500; margin:0; color:#e34948;">-23% spend, -17% revenue</p>
+  </div>
+  <div style="background:var(--surface-1); border-radius:var(--radius); padding:1rem;">
+    <p style="font-size:13px; color:var(--text-secondary); margin:0 0 4px;">NSW — spend vs revenue YoY</p>
+    <p style="font-size:20px; font-weight:500; margin:0; color:#eb6834;">-46% spend, +3% revenue</p>
+  </div>
+</div>
+<div style="position:relative; width:100%; height:280px; margin-bottom:1.5rem;">
+  <canvas id="spendChart" role="img" aria-label="Bar chart of monthly Google Ads spend by state, April to July, 2025 vs 2026, with horizontal dollar labels">Spend by month and state, Apr-Jul 2025 vs 2026, QLD NSW VIC National, values labeled directly on bars.</canvas>
+</div>
+<div style="position:relative; width:100%; height:280px; margin-bottom:1.5rem;">
+  <canvas id="revChart" role="img" aria-label="Bar chart of monthly cash booking revenue by state, April to July, 2025 vs 2026, with horizontal dollar labels">Cash revenue by month and state, Apr-Jul 2025 vs 2026, QLD NSW VIC, values labeled directly on bars.</canvas>
+</div>
+<div style="position:relative; width:100%; height:230px;">
+  <canvas id="corrChart" role="img" aria-label="Bar chart showing correlation coefficient between spend and revenue for each state, with values labeled">Spend-revenue correlation: VIC 0.82, QLD 0.46, NSW 0.31, labeled on bars.</canvas>
+</div>
+<div style="display:flex; gap:16px; margin-top:8px; font-size:12px; color:var(--text-secondary); flex-wrap:wrap;">
+  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#e34948;"></span>QLD</span>
+  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#eb6834;"></span>NSW</span>
+  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#1baf7a;"></span>VIC</span>
+  <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:10px; border-radius:2px; background:#2a78d6;"></span>National/Other</span>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script>
+Chart.register(ChartDataLabels);
+const labels = ['Apr-25','May-25','Jun-25','Jul-25','Apr-26','May-26','Jun-26','Jul-26'];
+const colors = {QLD:'#e34948', NSW:'#eb6834', VIC:'#1baf7a', Nat:'#2a78d6'};
+const dollarFmt = v => '$' + Math.round(v/1000) + 'k';
+
+new Chart(document.getElementById('spendChart'), {
+  type:'bar',
+  data:{ labels, datasets:[
+    {label:'QLD', data:[17659,15143,14088,14850,12577,13641,16854,4393], backgroundColor:colors.QLD, borderRadius:3},
+    {label:'NSW', data:[11086,12481,13259,13920,10600,7825,6185,2829], backgroundColor:colors.NSW, borderRadius:3},
+    {label:'VIC', data:[237,2551,2585,2892,3294,3129,9511,5352], backgroundColor:colors.VIC, borderRadius:3},
+    {label:'National', data:[0,0,0,0,439,420,605,2227], backgroundColor:colors.Nat, borderRadius:3}
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    layout:{ padding:{ top:20 } },
+    plugins:{
+      legend:{display:false},
+      title:{display:true, text:'Ad spend by state ($AUD)', font:{size:13,weight:'500'}, color:'#52514e'},
+      datalabels:{
+        color:'#52514e', anchor:'end', align:'top', rotation:0, clamp:true,
+        font:{size:9}, formatter: v => v ? dollarFmt(v) : ''
+      }
+    },
+    scales:{ y:{ ticks:{callback:v=>'$'+v.toLocaleString()}, grid:{color:'#e1e0d9'} }, x:{grid:{display:false}} } }
+});
+
+new Chart(document.getElementById('revChart'), {
+  type:'bar',
+  data:{ labels, datasets:[
+    {label:'QLD', data:[72961,100993,71712,59402,58936,55376,81779,58373], backgroundColor:colors.QLD, borderRadius:3},
+    {label:'NSW', data:[21782,16234,24788,19067,30995,18095,17060,18071], backgroundColor:colors.NSW, borderRadius:3},
+    {label:'VIC', data:[8239,6889,7283,6910,15817,26961,36825,31519], backgroundColor:colors.VIC, borderRadius:3}
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    layout:{ padding:{ top:20 } },
+    plugins:{
+      legend:{display:false},
+      title:{display:true, text:'Cash booking revenue by state ($AUD)', font:{size:13,weight:'500'}, color:'#52514e'},
+      datalabels:{
+        color:'#52514e', anchor:'end', align:'top', rotation:0, clamp:true,
+        font:{size:9}, formatter: v => v ? dollarFmt(v) : ''
+      }
+    },
+    scales:{ y:{ ticks:{callback:v=>'$'+v.toLocaleString()}, grid:{color:'#e1e0d9'} }, x:{grid:{display:false}} } }
+});
+
+new Chart(document.getElementById('corrChart'), {
+  type:'bar',
+  data:{ labels:['VIC','QLD','NSW'], datasets:[
+    {data:[0.82,0.46,0.31], backgroundColor:[colors.VIC,colors.QLD,colors.NSW], borderRadius:4}
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    layout:{ padding:{ right:24 } },
+    plugins:{
+      legend:{display:false},
+      title:{display:true, text:'Spend-to-revenue correlation (r), 8 months', font:{size:13,weight:'500'}, color:'#52514e'},
+      datalabels:{
+        color:'#52514e', anchor:'end', align:'right', font:{size:11, weight:'500'},
+        formatter: v => v.toFixed(2)
+      }
+    },
+    scales:{ x:{min:0, max:1, ticks:{callback:v=>v.toFixed(1)}, grid:{color:'#e1e0d9'}}, y:{grid:{display:false}} } }
+});
+</script>
